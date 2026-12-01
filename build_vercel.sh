@@ -12,5 +12,5 @@ export PATH="$PWD/flutter/bin:$PATH"
 flutter --version
 flutter pub get
 flutter build web --release \
-  --dart-define=SUPABASE_URL="https://gsfrmnvfcwwkplwjwqat.supabase.co/rest/v1/" \
-  --dart-define=SUPABASE_ANON_KEY="sb_publishable_iyGMdVfO0ElUaAdE3o-09A_kogbus08"
+  --dart-define=SUPABASE_URL="${SUPABASE_URL:-https://gsfrmnvfcwwkplwjwqat.supabase.co}" \
+  --dart-define=SUPABASE_ANON_KEY="${SUPABASE_ANON_KEY:-sb_publishable_iyGMdVfO0ElUaAdE3o-09A_kogbus08}"

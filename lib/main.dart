@@ -4,10 +4,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'view/LoginView.dart';
 
 const String _supabaseUrl = String.fromEnvironment(
-  'https://gsfrmnvfcwwkplwjwqat.supabase.co/rest/v1/',
+  'SUPABASE_URL',
+  defaultValue: 'https://gsfrmnvfcwwkplwjwqat.supabase.co',
 );
 const String _supabaseAnonKey = String.fromEnvironment(
-  'sb_publishable_iyGMdVfO0ElUaAdE3o-09A_kogbus08',
+  'SUPABASE_ANON_KEY',
+  defaultValue: 'sb_publishable_iyGMdVfO0ElUaAdE3o-09A_kogbus08',
 );
 
 Future<void> main() async {

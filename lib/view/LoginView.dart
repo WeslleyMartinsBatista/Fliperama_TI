@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:fliperama_ti/controller/LoginController.dart';
 
+import 'administrador/HomeView.dart' as adm_home;
+import 'caixa/HomeView.dart' as caixa_home;
+
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
 
@@ -76,6 +79,8 @@ class _LoginViewState extends State<LoginView>
 
     if (success) {
       final colaborador = _loginController.authenticatedColaborador!;
+      final perfil = colaborador.perfilNome.toLowerCase().trim();
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -86,12 +91,30 @@ class _LoginViewState extends State<LoginView>
         ),
       );
 
-      // switch (colaborador.perfilNome) {
-      //   case 'caixa': ...
-      //   case 'gerente': ...
-      //   case 'tecnico': ...
-      //   case 'administrador': ...
-      // }
+      Widget? destination;
+      switch (perfil) {
+        case 'caixa':
+          destination = const caixa_home.HomeView();
+          break;
+        case 'administrador':
+          destination = const adm_home.HomeView();
+          break;
+        default:
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Perfil "${colaborador.perfilNome}" sem tela configurada.',
+              ),
+              backgroundColor: Colors.orange.shade800,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+          return;
+      }
+
+      if (!mounted) return;
+      Navigator.of(context)
+          .pushReplacement(MaterialPageRoute(builder: (_) => destination!));
     } else if (_loginController.errorMessage != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

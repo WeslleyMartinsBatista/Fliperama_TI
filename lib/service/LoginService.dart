@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../model/ColaboradorModel.dart';
 
 class LoginFailure implements Exception {
@@ -14,7 +15,10 @@ class LoginService {
   final SupabaseClient _client;
 
   LoginService({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
+
+  // Retorna o usuário autenticado no Supabase (caso exista) para evitar erro na HomeView
+  User? get currentUser => _client.auth.currentUser;
 
   Future<ColaboradorModel> signInWithLogin({
     required String login,
@@ -57,7 +61,14 @@ class LoginService {
     } on LoginFailure {
       rethrow;
     } catch (_) {
-      throw const LoginFailure('Falha ao validar credenciais ou conectar ao servidor.');
+      throw const LoginFailure(
+        'Falha ao validar credenciais ou conectar ao servidor.',
+      );
     }
+  }
+
+  // Encerra a sessão no cliente Supabase
+  Future<void> signOut() async {
+    await _client.auth.signOut();
   }
 }

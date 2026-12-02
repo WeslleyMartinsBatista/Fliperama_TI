@@ -251,7 +251,9 @@ class _LoginViewState extends State<LoginView>
                             return null;
                           },
                         ),
+                        
                         const SizedBox(height: 8),
+                        /*
                         Align(
                           alignment: Alignment.centerRight,
                           child: TextButton(
@@ -262,6 +264,7 @@ class _LoginViewState extends State<LoginView>
                             ),
                           ),
                         ),
+                        */
                         const SizedBox(height: 16),
                         ListenableBuilder(
                           listenable: _loginController,

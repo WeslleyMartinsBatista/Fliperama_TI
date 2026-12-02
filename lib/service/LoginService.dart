@@ -50,10 +50,13 @@ class LoginService {
         );
       }
 
-      await _client
-          .from('colaboradores')
-          .update({'ultimo_acesso': DateTime.now().toUtc().toIso8601String()})
-          .eq('id', colaborador.id);
+      final colaboradorId = colaborador.id;
+      if (colaboradorId != null) {
+        await _client
+            .from('colaboradores')
+            .update({'ultimo_acesso': DateTime.now().toUtc().toIso8601String()})
+            .eq('id', colaboradorId);
+      }
 
       return colaborador;
     } on PostgrestException catch (e) {

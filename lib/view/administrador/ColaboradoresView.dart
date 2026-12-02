@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../controller/ColaboradorController.dart';
 import '../../controller/FornecedorController.dart';
+import '../../model/ColaboradorModel.dart';
 import '../../model/FornecedorModel.dart';
-import 'FornecedorFormDialog.dart';
+import 'CadastroUnificadoDialog.dart';
 
 enum CategoriaPessoa {
   todos('Todos'),
@@ -21,50 +23,62 @@ class ColaboradoresView extends StatefulWidget {
 }
 
 class _ColaboradoresViewState extends State<ColaboradoresView> {
+  final ColaboradorController _colaboradorController = ColaboradorController();
   final FornecedorController _fornecedorController = FornecedorController();
 
   CategoriaPessoa _selectedCategory = CategoriaPessoa.todos;
   String _searchQuery = '';
 
-  final List<Map<String, dynamic>> _funcionarios = [
-    {
-      'nome': 'weslley adm',
-      'subtitulo': 'login: weslley.adm • cargo: administrador',
-      'contato': 'weslleyadm@gmail.com • 5555933334444',
-      'detalhe': 'Perfil: administrador • Admissão: 02/12/2026',
-      'status': 'ativo',
-    },
-    {
-      'nome': 'weslley caixa',
-      'subtitulo': 'login: weslley.caixa • cargo: operador de caixa',
-      'contato': 'weslley@gmail.com • 5555911112222',
-      'detalhe': 'Perfil: caixa • Admissão: 02/12/2026',
-      'status': 'ativo',
-    },
-  ];
-
   @override
   void initState() {
     super.initState();
-    _fornecedorController.carregarFornecedores();
+    _carregarTudo();
+  }
+
+  Future<void> _carregarTudo() async {
+    await Future.wait([
+      _colaboradorController.carregarDados(),
+      _fornecedorController.carregarFornecedores(),
+    ]);
   }
 
   @override
   void dispose() {
+    _colaboradorController.dispose();
     _fornecedorController.dispose();
     super.dispose();
   }
 
-  Future<void> _abrirFormularioFornecedor({
+  Future<void> _abrirFormularioUnificado({
+    TipoCadastroEntidade? tipoInicial,
+    ColaboradorModel? colaborador,
     FornecedorModel? fornecedor,
     bool readOnly = false,
   }) async {
+    final defaultTipo = tipoInicial ??
+        (fornecedor != null || _selectedCategory == CategoriaPessoa.fornecedor
+            ? TipoCadastroEntidade.fornecedor
+            : TipoCadastroEntidade.funcionario);
+
     final saved = await showDialog<bool>(
       context: context,
-      builder: (_) => FornecedorFormDialog(
+      builder: (_) => CadastroUnificadoDialog(
+        tipoInicial: defaultTipo,
+        colaborador: colaborador,
         fornecedor: fornecedor,
+        perfisAcesso: _colaboradorController.perfis,
         readOnly: readOnly,
-        onSave: (model) async {
+        onSaveColaborador: (model) async {
+          final ok = await _colaboradorController.salvarColaborador(model);
+          if (!mounted) return false;
+          if (!ok && _colaboradorController.errorMessage != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(_colaboradorController.errorMessage!)),
+            );
+          }
+          return ok;
+        },
+        onSaveFornecedor: (model) async {
           final ok = await _fornecedorController.salvarFornecedor(model);
           if (!mounted) return false;
           if (!ok && _fornecedorController.errorMessage != null) {
@@ -79,41 +93,18 @@ class _ColaboradoresViewState extends State<ColaboradoresView> {
 
     if (saved == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            fornecedor == null
-                ? 'Fornecedor cadastrado com sucesso.'
-                : 'Fornecedor atualizado com sucesso.',
-          ),
-        ),
+        const SnackBar(content: Text('Cadastro salvo com sucesso.')),
       );
     }
-  }
-
-  Future<void> _alternarSituacaoFornecedor(FornecedorModel fornecedor) async {
-    final ok = await _fornecedorController.alternarSituacao(fornecedor);
-    if (!mounted) return;
-    if (!ok && _fornecedorController.errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_fornecedorController.errorMessage!)),
-      );
-    }
-  }
-
-  List<Map<String, dynamic>> get _funcionariosFiltrados {
-    final q = _searchQuery.trim().toLowerCase();
-    if (q.isEmpty) return _funcionarios;
-    return _funcionarios.where((f) {
-      final texto = '${f['nome']} ${f['subtitulo']} ${f['contato']} ${f['detalhe']}'
-          .toLowerCase();
-      return texto.contains(q);
-    }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: _fornecedorController,
+      animation: Listenable.merge([
+        _colaboradorController,
+        _fornecedorController,
+      ]),
       builder: (context, _) {
         final showFuncionarios =
             _selectedCategory == CategoriaPessoa.todos ||
@@ -122,6 +113,7 @@ class _ColaboradoresViewState extends State<ColaboradoresView> {
             _selectedCategory == CategoriaPessoa.todos ||
             _selectedCategory == CategoriaPessoa.fornecedor;
 
+        final funcionarios = _colaboradorController.colaboradoresFiltrados;
         final fornecedores = _fornecedorController.fornecedoresFiltrados;
 
         return ListView(
@@ -132,7 +124,7 @@ class _ColaboradoresViewState extends State<ColaboradoresView> {
               children: [
                 const Expanded(
                   child: Text(
-                    'COLABORADORES E FORNECEDORES (RF-01)',
+                    'FUNCIONÁRIOS E FORNECEDORES',
                     style: TextStyle(
                       color: Color(0xFFFF2A85),
                       fontSize: 16,
@@ -141,15 +133,21 @@ class _ColaboradoresViewState extends State<ColaboradoresView> {
                     ),
                   ),
                 ),
+                IconButton(
+                  tooltip: 'Atualizar listas',
+                  onPressed: _carregarTudo,
+                  icon: const Icon(Icons.refresh, color: Color(0xFF00E5FF)),
+                ),
+                const SizedBox(width: 8),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFFFFE600),
-                    foregroundColor: const Color(0xFF0B0718),
+                    backgroundColor: const Color(0xFFFF2A85),
+                    foregroundColor: Colors.white,
                   ),
-                  onPressed: () => _abrirFormularioFornecedor(),
-                  icon: const Icon(Icons.add_business_rounded),
+                  onPressed: () => _abrirFormularioUnificado(),
+                  icon: const Icon(Icons.person_add_alt_1_rounded),
                   label: const Text(
-                    'Novo Fornecedor',
+                    'Novo Cadastro',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -159,12 +157,13 @@ class _ColaboradoresViewState extends State<ColaboradoresView> {
             TextField(
               onChanged: (value) {
                 setState(() => _searchQuery = value);
+                _colaboradorController.setSearchQuery(value);
                 _fornecedorController.setSearchQuery(value);
               },
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 hintText:
-                    'Buscar por nome, razão social, CNPJ/CPF, contato ou e-mail...',
+                    'Buscar por nome, razão social, CPF/CNPJ, login, cargo ou e-mail...',
                 hintStyle: const TextStyle(color: Colors.white54),
                 prefixIcon: const Icon(Icons.search, color: Color(0xFF00E5FF)),
                 filled: true,
@@ -215,34 +214,8 @@ class _ColaboradoresViewState extends State<ColaboradoresView> {
                 );
               }).toList(),
             ),
-            if (showFornecedores) ...[
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  const Text(
-                    'Situação fornecedores: ',
-                    style: TextStyle(color: Colors.white70, fontSize: 12),
-                  ),
-                  const SizedBox(width: 8),
-                  for (final s in const ['todos', 'ativo', 'inativo']) ...[
-                    ChoiceChip(
-                      label: Text(s),
-                      selected: _fornecedorController.filtroSituacao == s,
-                      onSelected: (_) =>
-                          _fornecedorController.setFiltroSituacao(s),
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  const Spacer(),
-                  IconButton(
-                    tooltip: 'Atualizar lista',
-                    onPressed: _fornecedorController.carregarFornecedores,
-                    icon: const Icon(Icons.refresh, color: Color(0xFF00E5FF)),
-                  ),
-                ],
-              ),
-            ],
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
+
             if (showFuncionarios) ...[
               const Text(
                 'FUNCIONÁRIOS',
@@ -253,33 +226,95 @@ class _ColaboradoresViewState extends State<ColaboradoresView> {
                 ),
               ),
               const SizedBox(height: 8),
-              ..._funcionariosFiltrados.map((item) {
-                return Card(
-                  color: const Color(0xFF140D26),
-                  margin: const EdgeInsets.only(bottom: 10),
-                  child: ListTile(
-                    leading: const CircleAvatar(
-                      backgroundColor: Color(0x2600E5FF),
-                      child: Icon(Icons.badge_rounded, color: Color(0xFF00E5FF)),
+              if (_colaboradorController.isLoading)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: CircularProgressIndicator(),
+                  ),
+                )
+              else if (_colaboradorController.errorMessage != null)
+                Text(
+                  _colaboradorController.errorMessage!,
+                  style: const TextStyle(color: Colors.redAccent),
+                )
+              else if (funcionarios.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    'Nenhum funcionário encontrado.',
+                    style: TextStyle(color: Colors.white60),
+                  ),
+                )
+              else
+                ...funcionarios.map((c) {
+                  final ativo = c.isAtivo;
+                  final accent =
+                      ativo ? const Color(0xFF00E5FF) : Colors.redAccent;
+
+                  return Card(
+                    color: const Color(0xFF140D26),
+                    margin: const EdgeInsets.only(bottom: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(color: accent.withValues(alpha: 0.35)),
                     ),
-                    title: Text(
-                      item['nome'] as String,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: accent.withValues(alpha: 0.15),
+                        child: Icon(Icons.badge_rounded, color: accent),
+                      ),
+                      title: Text(
+                        c.nomeCompleto,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'Login: ${c.login} • Cargo: ${c.cargo} • Perfil: ${c.perfilNome.isNotEmpty ? c.perfilNome : c.perfilId}\nCPF: ${c.cpf ?? '-'} • E-mail: ${c.email} • Status: ${c.status}',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                        ),
+                      ),
+                      isThreeLine: true,
+                      trailing: Wrap(
+                        spacing: 6,
+                        children: [
+                          IconButton(
+                            tooltip: 'Visualizar',
+                            onPressed: () => _abrirFormularioUnificado(
+                              colaborador: c,
+                              readOnly: true,
+                            ),
+                            icon: const Icon(
+                              Icons.visibility_outlined,
+                              color: Color(0xFF00E5FF),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Editar',
+                            onPressed: () =>
+                                _abrirFormularioUnificado(colaborador: c),
+                            icon: const Icon(
+                              Icons.edit_outlined,
+                              color: Color(0xFFFFE600),
+                            ),
+                          ),
+                          OutlinedButton(
+                            onPressed: () =>
+                                _colaboradorController.alternarStatus(c),
+                            child: Text(ativo ? 'Inativar' : 'Ativar'),
+                          ),
+                        ],
                       ),
                     ),
-                    subtitle: Text(
-                      '${item['subtitulo']}\n${item['contato']} • ${item['detalhe']} • Status: ${item['status']}',
-                      style:
-                          const TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
-                    isThreeLine: true,
-                  ),
-                );
-              }),
-              const SizedBox(height: 16),
+                  );
+                }),
+              const SizedBox(height: 18),
             ],
+
             if (showFornecedores) ...[
               const Text(
                 'FORNECEDORES',
@@ -293,7 +328,7 @@ class _ColaboradoresViewState extends State<ColaboradoresView> {
               if (_fornecedorController.isLoading)
                 const Center(
                   child: Padding(
-                    padding: EdgeInsets.all(24),
+                    padding: EdgeInsets.all(20),
                     child: CircularProgressIndicator(),
                   ),
                 )
@@ -304,7 +339,7 @@ class _ColaboradoresViewState extends State<ColaboradoresView> {
                 )
               else if (fornecedores.isEmpty)
                 const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 20),
+                  padding: EdgeInsets.symmetric(vertical: 12),
                   child: Text(
                     'Nenhum fornecedor encontrado.',
                     style: TextStyle(color: Colors.white60),
@@ -351,7 +386,7 @@ class _ColaboradoresViewState extends State<ColaboradoresView> {
                         children: [
                           IconButton(
                             tooltip: 'Visualizar',
-                            onPressed: () => _abrirFormularioFornecedor(
+                            onPressed: () => _abrirFormularioUnificado(
                               fornecedor: f,
                               readOnly: true,
                             ),
@@ -363,14 +398,15 @@ class _ColaboradoresViewState extends State<ColaboradoresView> {
                           IconButton(
                             tooltip: 'Editar',
                             onPressed: () =>
-                                _abrirFormularioFornecedor(fornecedor: f),
+                                _abrirFormularioUnificado(fornecedor: f),
                             icon: const Icon(
                               Icons.edit_outlined,
                               color: Color(0xFFFFE600),
                             ),
                           ),
                           OutlinedButton(
-                            onPressed: () => _alternarSituacaoFornecedor(f),
+                            onPressed: () =>
+                                _fornecedorController.alternarSituacao(f),
                             child: Text(ativo ? 'Inativar' : 'Ativar'),
                           ),
                         ],

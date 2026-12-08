@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../model/ColaboradorModel.dart';
 import '../../service/LoginService.dart';
 import '../LoginView.dart';
+import 'ConsultaEstoqueView.dart';
 import 'EntradaMercadoriasView.dart';
 import 'MaquinasArcadeView.dart';
 import 'ProdutosView.dart';
@@ -46,6 +47,11 @@ class _HomeViewState extends State<HomeView> {
           perfilUsuario: widget.colaborador.perfilNome,
         );
       case 3:
+        return ConsultaEstoqueView(
+          perfilUsuario: widget.colaborador.perfilNome,
+          onIrParaEntradaMercadoria: () => setState(() => _selectedIndex = 1),
+        );
+      case 4:
         return const _EmBreveModuloView(
           titulo: 'RELATÓRIOS GERENCIAIS',
           descricao:
@@ -77,6 +83,14 @@ class _HomeViewState extends State<HomeView> {
         selectedIcon:
             Icon(Icons.videogame_asset_rounded, color: Color(0xFF00E5FF)),
         label: Text('Máquinas'),
+      ),
+      NavigationRailDestination(
+        icon: Icon(Icons.notifications_active_outlined),
+        selectedIcon: Icon(
+          Icons.notifications_active_rounded,
+          color: Color(0xFFFFE600),
+        ),
+        label: Text('Alertas'),
       ),
       NavigationRailDestination(
         icon: Icon(Icons.bar_chart_outlined),
@@ -195,6 +209,11 @@ class _HomeViewState extends State<HomeView> {
                   icon: Icon(Icons.videogame_asset_outlined),
                   selectedIcon: Icon(Icons.videogame_asset_rounded),
                   label: 'Máquinas',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.notifications_active_outlined),
+                  selectedIcon: Icon(Icons.notifications_active_rounded),
+                  label: 'Alertas',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.bar_chart_outlined),

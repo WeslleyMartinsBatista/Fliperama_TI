@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../model/ColaboradorModel.dart';
 import '../../service/LoginService.dart';
 import '../LoginView.dart';
+import '../gerente/ConsultaEstoqueView.dart';
 import '../gerente/EntradaMercadoriasView.dart';
 import '../gerente/MaquinasArcadeView.dart';
 import '../gerente/ProdutosView.dart';
@@ -119,6 +120,11 @@ class _HomeViewState extends State<HomeView> {
       case 6:
         return MaquinasArcadeView(
           perfilUsuario: widget.colaborador?.perfilNome ?? 'administrador',
+        );
+      case 7:
+        return ConsultaEstoqueView(
+          perfilUsuario: widget.colaborador?.perfilNome ?? 'administrador',
+          onIrParaEntradaMercadoria: () => setState(() => _selectedIndex = 5),
         );
       default:
         return PainelView(
@@ -239,6 +245,11 @@ class _HomeViewState extends State<HomeView> {
                   selectedIcon: Icon(Icons.sports_esports),
                   label: Text('Arcade RF-04'),
                 ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.notifications_active_outlined),
+                  selectedIcon: Icon(Icons.notifications_active),
+                  label: Text('Alertas RF-05'),
+                ),
               ],
             ),
           Expanded(child: _buildCurrentPage()),
@@ -279,6 +290,10 @@ class _HomeViewState extends State<HomeView> {
                 NavigationDestination(
                   icon: Icon(Icons.sports_esports_outlined),
                   label: 'Arcade RF-04',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.notifications_active_outlined),
+                  label: 'Alertas RF-05',
                 ),
               ],
             ),

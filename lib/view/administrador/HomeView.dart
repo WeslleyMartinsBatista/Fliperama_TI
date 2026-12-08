@@ -4,6 +4,7 @@ import '../../model/ColaboradorModel.dart';
 import '../../service/LoginService.dart';
 import '../LoginView.dart';
 import '../gerente/EntradaMercadoriasView.dart';
+import '../gerente/MaquinasArcadeView.dart';
 import '../gerente/ProdutosView.dart';
 import 'ColaboradoresView.dart';
 import 'FichasCaixaView.dart';
@@ -113,6 +114,10 @@ class _HomeViewState extends State<HomeView> {
       case 5:
         return EntradaMercadoriasView(
           colaboradorId: widget.colaborador?.id ?? 0,
+          perfilUsuario: widget.colaborador?.perfilNome ?? 'administrador',
+        );
+      case 6:
+        return MaquinasArcadeView(
           perfilUsuario: widget.colaborador?.perfilNome ?? 'administrador',
         );
       default:
@@ -229,6 +234,11 @@ class _HomeViewState extends State<HomeView> {
                   selectedIcon: Icon(Icons.warehouse),
                   label: Text('Estoque'),
                 ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.sports_esports_outlined),
+                  selectedIcon: Icon(Icons.sports_esports),
+                  label: Text('Arcade RF-04'),
+                ),
               ],
             ),
           Expanded(child: _buildCurrentPage()),
@@ -265,6 +275,10 @@ class _HomeViewState extends State<HomeView> {
                 NavigationDestination(
                   icon: Icon(Icons.warehouse_outlined),
                   label: 'Estoque',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.sports_esports_outlined),
+                  label: 'Arcade RF-04',
                 ),
               ],
             ),

@@ -4,6 +4,7 @@ import '../../model/ColaboradorModel.dart';
 import '../../service/LoginService.dart';
 import '../LoginView.dart';
 import 'EntradaMercadoriasView.dart';
+import 'MaquinasArcadeView.dart';
 import 'ProdutosView.dart';
 
 class HomeView extends StatefulWidget {
@@ -41,6 +42,10 @@ class _HomeViewState extends State<HomeView> {
           perfilUsuario: widget.colaborador.perfilNome,
         );
       case 2:
+        return MaquinasArcadeView(
+          perfilUsuario: widget.colaborador.perfilNome,
+        );
+      case 3:
         return const _EmBreveModuloView(
           titulo: 'RELATÓRIOS GERENCIAIS',
           descricao:
@@ -66,6 +71,12 @@ class _HomeViewState extends State<HomeView> {
         icon: Icon(Icons.warehouse_outlined),
         selectedIcon: Icon(Icons.warehouse_rounded, color: Color(0xFF00E5FF)),
         label: Text('Estoque'),
+      ),
+      NavigationRailDestination(
+        icon: Icon(Icons.videogame_asset_outlined),
+        selectedIcon:
+            Icon(Icons.videogame_asset_rounded, color: Color(0xFF00E5FF)),
+        label: Text('Máquinas'),
       ),
       NavigationRailDestination(
         icon: Icon(Icons.bar_chart_outlined),
@@ -179,6 +190,11 @@ class _HomeViewState extends State<HomeView> {
                   icon: Icon(Icons.warehouse_outlined),
                   selectedIcon: Icon(Icons.warehouse_rounded),
                   label: 'Estoque',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.videogame_asset_outlined),
+                  selectedIcon: Icon(Icons.videogame_asset_rounded),
+                  label: 'Máquinas',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.bar_chart_outlined),

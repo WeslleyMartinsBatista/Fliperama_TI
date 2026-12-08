@@ -6,6 +6,7 @@ import '../service/PdvService.dart';
 
 class PdvController extends ChangeNotifier {
   final PdvService _service;
+  final List<Map<String, dynamic>> _vendasRegistradas = [];
 
   PdvController({PdvService? service}) : _service = service ?? PdvService();
 
@@ -22,14 +23,19 @@ class PdvController extends ChangeNotifier {
   double _valorRecebido = 0.0;
 
   CaixaSessaoModel? get caixaAberto => _caixaAberto;
-  List<ProdutoModel> get catalogo => _catalogo;
+  List<ProdutoModel> get catalogo => List.unmodifiable(_catalogo);
   List<ItemCarrinhoPdv> get carrinho => List.unmodifiable(_carrinho);
   bool get isLoading => _isLoading;
   bool get isFinalizando => _isFinalizando;
   String? get errorMessage => _errorMessage;
   String get formaPagamento => _formaPagamento;
   double get desconto => _desconto;
-  double get valorRecebido => _valorRecebido;
+
+  double get valorRecebido =>
+      _formaPagamento == 'dinheiro' ? _valorRecebido : valorTotal;
+
+  List<Map<String, dynamic>> get vendasRegistradas =>
+      List.unmodifiable(_vendasRegistradas);
 
   List<ProdutoModel> get produtosFiltrados {
     final q = _searchQuery.trim().toLowerCase();
@@ -58,8 +64,8 @@ class PdvController extends ChangeNotifier {
     return diff > 0 ? diff : 0.0;
   }
 
-  int get totalItensCarrinho =>
-      _carrinho.fold(0, (acc, item) => acc + item.quantidade.round());
+  double get totalItensCarrinho =>
+      _carrinho.fold(0.0, (acc, item) => acc + item.quantidade);
 
   void setSearchQuery(String value) {
     _searchQuery = value;
@@ -117,6 +123,7 @@ class PdvController extends ChangeNotifier {
         operadorId: operadorId,
         saldoInicial: saldoInicial,
       );
+      _vendasRegistradas.clear();
       return true;
     } catch (e) {
       _errorMessage = 'Erro ao abrir caixa: $e';
@@ -157,7 +164,7 @@ class PdvController extends ChangeNotifier {
     if (index < 0) return;
 
     final item = _carrinho[index];
-    final novaQtd = item.quantidade + delta;
+    final novaQtd = double.parse((item.quantidade + delta).toStringAsFixed(3));
 
     if (novaQtd <= 0) {
       _carrinho.removeAt(index);
@@ -188,6 +195,7 @@ class PdvController extends ChangeNotifier {
     _carrinho.clear();
     _desconto = 0.0;
     _valorRecebido = 0.0;
+    _formaPagamento = 'dinheiro';
     _errorMessage = null;
     notifyListeners();
   }
@@ -219,25 +227,65 @@ class PdvController extends ChangeNotifier {
     notifyListeners();
 
     try {
+      final totalVenda = valorTotal;
+      final formaPgto = _formaPagamento;
+
       final vendaId = await _service.registrarVenda(
         caixaId: _caixaAberto!.id,
         operadorId: operadorId,
         itens: List.from(_carrinho),
         subtotal: subtotal,
         desconto: _desconto,
-        valorTotal: valorTotal,
-        valorRecebido:
-            _formaPagamento == 'dinheiro' ? _valorRecebido : valorTotal,
+        valorTotal: totalVenda,
+        valorRecebido: valorRecebido,
         troco: troco,
-        formaPagamento: _formaPagamento,
+        formaPagamento: formaPgto,
       );
 
+      // Registra o resumo da venda no histórico da sessão atual
+      _vendasRegistradas.insert(0, {
+        'id': vendaId,
+        'valorTotal': totalVenda,
+        'formaPagamento': formaPgto,
+        'dataHora': DateTime.now(),
+      });
+
       limparCarrinho();
-      _catalogo = await _service.listarProdutosVenda();
+      await _atualizarCatalogoSilenciosamente();
       return vendaId;
     } catch (e) {
       _errorMessage = 'Erro ao registrar venda: $e';
       return null;
+    } finally {
+      _isFinalizando = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _atualizarCatalogoSilenciosamente() async {
+    try {
+      _catalogo = await _service.listarProdutosVenda();
+    } catch (_) {
+      // Ignora falha de rede secundária para não invalidar a venda já concluída
+    }
+  }
+
+  Future<bool> fecharCaixa(int operadorId) async {
+    if (_caixaAberto == null) return false;
+
+    _isFinalizando = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _service.fecharCaixa(_caixaAberto!.id);
+      _caixaAberto = null;
+      _vendasRegistradas.clear();
+      limparCarrinho();
+      return true;
+    } catch (e) {
+      _errorMessage = 'Erro ao fechar caixa: $e';
+      return false;
     } finally {
       _isFinalizando = false;
       notifyListeners();

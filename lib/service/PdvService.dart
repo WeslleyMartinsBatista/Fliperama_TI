@@ -147,4 +147,14 @@ class PdvService {
 
     return vendaId;
   }
+
+  Future<void> fecharCaixa(int caixaId) async {
+    await _client
+        .from('caixas')
+        .update({
+          'status': 'fechado',
+          'fechado_em': DateTime.now().toUtc().toIso8601String(),
+        })
+        .eq('id', caixaId);
+  }
 }

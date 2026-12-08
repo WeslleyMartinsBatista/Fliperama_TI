@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../model/ColaboradorModel.dart';
 import '../../service/LoginService.dart';
 import '../LoginView.dart';
+import 'EntradaMercadoriasView.dart';
 import 'ProdutosView.dart';
 
 class HomeView extends StatefulWidget {
@@ -35,11 +36,9 @@ class _HomeViewState extends State<HomeView> {
       case 0:
         return ProdutosView(perfilUsuario: widget.colaborador.perfilNome);
       case 1:
-        return const _EmBreveModuloView(
-          titulo: 'CONTROLE DE ESTOQUE E COMPRAS',
-          descricao:
-              'Entrada de notas, ajustes de inventário e alertas de reposição.',
-          icone: Icons.warehouse_rounded,
+        return EntradaMercadoriasView(
+          colaboradorId: widget.colaborador.id ?? 0,
+          perfilUsuario: widget.colaborador.perfilNome,
         );
       case 2:
         return const _EmBreveModuloView(

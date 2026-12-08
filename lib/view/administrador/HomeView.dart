@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 
+import '../../model/ColaboradorModel.dart';
 import '../../service/LoginService.dart';
 import '../LoginView.dart';
+import '../gerente/EntradaMercadoriasView.dart';
+import '../gerente/ProdutosView.dart';
 import 'ColaboradoresView.dart';
 import 'FichasCaixaView.dart';
 import 'MaquinasView.dart';
 import 'PainelView.dart';
 
 class HomeView extends StatefulWidget {
-  const HomeView({super.key});
+  final ColaboradorModel? colaborador;
+
+  const HomeView({super.key, this.colaborador});
 
   @override
   State<HomeView> createState() => _HomeViewState();
@@ -101,6 +106,15 @@ class _HomeViewState extends State<HomeView> {
         return FichasCaixaView(transactions: _recentTransactions);
       case 3:
         return const ColaboradoresView();
+      case 4:
+        return ProdutosView(
+          perfilUsuario: widget.colaborador?.perfilNome ?? 'administrador',
+        );
+      case 5:
+        return EntradaMercadoriasView(
+          colaboradorId: widget.colaborador?.id ?? 0,
+          perfilUsuario: widget.colaborador?.perfilNome ?? 'administrador',
+        );
       default:
         return PainelView(
           machines: _machines,
@@ -112,7 +126,9 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
-    final adminEmail = _loginService.currentUser?.email ?? 'admin@arcade.com';
+    final adminEmail = widget.colaborador?.email ??
+        _loginService.currentUser?.email ??
+        'admin@arcade.com';
     final isWide = MediaQuery.of(context).size.width >= 800;
 
     return Scaffold(
@@ -203,6 +219,16 @@ class _HomeViewState extends State<HomeView> {
                   selectedIcon: Icon(Icons.groups),
                   label: Text('Colaboradores'),
                 ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.inventory_2_outlined),
+                  selectedIcon: Icon(Icons.inventory_2),
+                  label: Text('Produtos'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.warehouse_outlined),
+                  selectedIcon: Icon(Icons.warehouse),
+                  label: Text('Estoque'),
+                ),
               ],
             ),
           Expanded(child: _buildCurrentPage()),
@@ -231,6 +257,14 @@ class _HomeViewState extends State<HomeView> {
                 NavigationDestination(
                   icon: Icon(Icons.groups_outlined),
                   label: 'Colaboradores',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.inventory_2_outlined),
+                  label: 'Produtos',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.warehouse_outlined),
+                  label: 'Estoque',
                 ),
               ],
             ),

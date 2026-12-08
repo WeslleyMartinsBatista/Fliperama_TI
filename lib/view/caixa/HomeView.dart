@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../controller/PdvController.dart';
 import '../../model/ColaboradorModel.dart';
 import '../../service/LoginService.dart';
+import '../EstornoVendaView.dart';
 import '../LoginView.dart';
 import 'PdvView.dart';
 
@@ -21,6 +22,7 @@ class HomeView extends StatefulWidget {
 class _HomeViewState extends State<HomeView> {
   final _loginService = LoginService();
   final _pdvController = PdvController();
+  int _abaAtual = 0;
 
   int get _operadorId {
     final id = widget.colaborador?.id;
@@ -143,6 +145,22 @@ class _HomeViewState extends State<HomeView> {
                   style: const TextStyle(color: Color(0xFFFFE600)),
                 ),
               ),
+              TextButton.icon(
+                onPressed: () {
+                  setState(() {
+                    _abaAtual = _abaAtual == 0 ? 1 : 0;
+                  });
+                },
+                icon: Icon(
+                  _abaAtual == 0 ? Icons.undo_rounded : Icons.point_of_sale_rounded,
+                  color: const Color(0xFFFF2A85),
+                  size: 18,
+                ),
+                label: Text(
+                  _abaAtual == 0 ? 'Estornos' : 'Voltar ao PDV',
+                  style: const TextStyle(color: Color(0xFFFF2A85)),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Center(
@@ -162,10 +180,15 @@ class _HomeViewState extends State<HomeView> {
               ),
             ],
           ),
-          body: PdvView(
-            operadorId: _operadorId,
-            controller: _pdvController,
-          ),
+          body: _abaAtual == 0
+            ? PdvView(
+                operadorId: _operadorId,
+                controller: _pdvController,
+              )
+            : EstornoVendaView(
+                colaborador: widget.colaborador,
+                caixaId: _pdvController.caixaAberto?.id,
+              ),
         );
       },
     );

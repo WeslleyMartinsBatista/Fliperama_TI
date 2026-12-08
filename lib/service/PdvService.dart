@@ -126,8 +126,20 @@ class PdvService {
 
     for (final item in itens) {
       final prod = item.produto;
-      final novoSaldo = (prod.saldoAtual - item.quantidade)
-          .clamp(0.0, double.infinity);
+      final atualRow = await _client
+          .from('produtos')
+          .select('saldo_atual, nome')
+          .eq('id', prod.id!)
+          .single();
+
+      final saldoBanco = (atualRow['saldo_atual'] as num?)?.toDouble() ?? 0.0;
+      if (saldoBanco < item.quantidade) {
+        throw Exception(
+          'Saldo insuficiente no estoque para "${atualRow['nome']}" (disponível: $saldoBanco).',
+        );
+      }
+
+      final novoSaldo = saldoBanco - item.quantidade;
 
       await _client
           .from('produtos')

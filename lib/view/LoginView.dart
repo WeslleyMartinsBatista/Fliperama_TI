@@ -4,6 +4,7 @@ import 'package:fliperama_ti/controller/LoginController.dart';
 import 'administrador/HomeView.dart' as adm_home;
 import 'caixa/HomeView.dart' as caixa_home;
 import 'gerente/HomeView.dart' as gerente_home;
+import 'tecnico/HomeView.dart' as tecnico_home;
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -102,6 +103,9 @@ class _LoginViewState extends State<LoginView>
           break;
         case 'gerente':
           destination = gerente_home.HomeView(colaborador: colaborador);
+          break;
+        case 'tecnico':
+          destination = tecnico_home.HomeView(colaborador: colaborador);
           break;
         default:
           ScaffoldMessenger.of(context).showSnackBar(

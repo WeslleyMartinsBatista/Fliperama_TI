@@ -11,6 +11,7 @@ import 'ColaboradoresView.dart';
 import 'FichasCaixaView.dart';
 import 'MaquinasView.dart';
 import 'PainelView.dart';
+import '../HistoricoMovimentacaoView.dart';
 
 class HomeView extends StatefulWidget {
   final ColaboradorModel? colaborador;
@@ -125,6 +126,10 @@ class _HomeViewState extends State<HomeView> {
         return ConsultaEstoqueView(
           perfilUsuario: widget.colaborador?.perfilNome ?? 'administrador',
           onIrParaEntradaMercadoria: () => setState(() => _selectedIndex = 5),
+        );
+      case 8:
+        return HistoricoMovimentacaoView(
+          colaborador: widget.colaborador,
         );
       default:
         return PainelView(
@@ -250,6 +255,11 @@ class _HomeViewState extends State<HomeView> {
                   selectedIcon: Icon(Icons.notifications_active),
                   label: Text('Alertas RF-05'),
                 ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.history_outlined),
+                  selectedIcon: Icon(Icons.history),
+                  label: Text('Histórico'),
+                ),
               ],
             ),
           Expanded(child: _buildCurrentPage()),
@@ -294,6 +304,10 @@ class _HomeViewState extends State<HomeView> {
                 NavigationDestination(
                   icon: Icon(Icons.notifications_active_outlined),
                   label: 'Alertas RF-05',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.history_outlined),
+                  label: 'Histórico',
                 ),
               ],
             ),

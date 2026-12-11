@@ -4,6 +4,7 @@ import '../../model/ColaboradorModel.dart';
 import '../../service/LoginService.dart';
 import '../LoginView.dart';
 import '../SaidaInternaView.dart';
+import '../HistoricoMovimentacaoView.dart';
 
 class HomeView extends StatefulWidget {
   final ColaboradorModel? colaborador;
@@ -19,6 +20,7 @@ class HomeView extends StatefulWidget {
 
 class _HomeViewState extends State<HomeView> {
   final _loginService = LoginService();
+  int _abaAtual = 0; // 0 = Manutenção, 1 = Histórico
 
   Future<void> _handleLogout() async {
     await _loginService.signOut();
@@ -86,9 +88,27 @@ class _HomeViewState extends State<HomeView> {
             onPressed: _handleLogout,
             icon: const Icon(Icons.logout_rounded, color: Color(0xFFFF2A85)),
           ),
+          TextButton.icon(
+            onPressed: () {
+              setState(() {
+                _abaAtual = _abaAtual == 0 ? 1 : 0;
+              });
+            },
+            icon: Icon(
+              _abaAtual == 0 ? Icons.history_rounded : Icons.build_rounded,
+              color: const Color(0xFF00E5FF),
+              size: 18,
+            ),
+            label: Text(
+              _abaAtual == 0 ? 'Meu Histórico' : 'Saída Interna',
+              style: const TextStyle(color: Color(0xFF00E5FF)),
+            ),
+          ),
         ],
       ),
-      body: SaidaInternaView(colaborador: widget.colaborador),
+      body: _abaAtual == 0
+          ? SaidaInternaView(colaborador: widget.colaborador)
+          : HistoricoMovimentacaoView(colaborador: widget.colaborador),
     );
   }
 }

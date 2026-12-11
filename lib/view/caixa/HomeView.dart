@@ -6,6 +6,7 @@ import '../../service/LoginService.dart';
 import '../EstornoVendaView.dart';
 import '../LoginView.dart';
 import 'PdvView.dart';
+import '../HistoricoMovimentacaoView.dart';
 
 class HomeView extends StatefulWidget {
   final ColaboradorModel? colaborador;
@@ -161,6 +162,22 @@ class _HomeViewState extends State<HomeView> {
                   style: const TextStyle(color: Color(0xFFFF2A85)),
                 ),
               ),
+              TextButton.icon(
+                onPressed: () {
+                  setState(() {
+                    _abaAtual = _abaAtual == 2 ? 0 : 2;
+                  });
+                },
+                icon: Icon(
+                  _abaAtual == 2 ? Icons.point_of_sale_rounded : Icons.history_rounded,
+                  color: const Color(0xFF00E5FF),
+                  size: 18,
+                ),
+                label: Text(
+                  _abaAtual == 2 ? 'Voltar ao PDV' : 'Histórico',
+                  style: const TextStyle(color: Color(0xFF00E5FF)),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Center(
@@ -181,14 +198,19 @@ class _HomeViewState extends State<HomeView> {
             ],
           ),
           body: _abaAtual == 0
-            ? PdvView(
-                operadorId: _operadorId,
-                controller: _pdvController,
-              )
-            : EstornoVendaView(
-                colaborador: widget.colaborador,
-                caixaId: _pdvController.caixaAberto?.id,
-              ),
+              ? PdvView(
+                  operadorId: _operadorId,
+                  controller: _pdvController,
+                )
+              : _abaAtual == 1
+                  ? EstornoVendaView(
+                      colaborador: widget.colaborador,
+                      caixaId: _pdvController.caixaAberto?.id,
+                    )
+                  : HistoricoMovimentacaoView(
+                      colaborador: widget.colaborador,
+                      caixaIdAtivo: _pdvController.caixaAberto?.id,
+                    ),
         );
       },
     );

@@ -7,6 +7,7 @@ import 'ConsultaEstoqueView.dart';
 import 'EntradaMercadoriasView.dart';
 import 'MaquinasArcadeView.dart';
 import 'ProdutosView.dart';
+import '../HistoricoMovimentacaoView.dart';
 
 class HomeView extends StatefulWidget {
   final ColaboradorModel colaborador;
@@ -58,6 +59,10 @@ class _HomeViewState extends State<HomeView> {
               'Faturamento por período, giro de produtos e desempenho das máquinas.',
           icone: Icons.bar_chart_rounded,
         );
+      case 5:
+        return HistoricoMovimentacaoView(
+          colaborador: widget.colaborador,
+        );
       default:
         return ProdutosView(perfilUsuario: widget.colaborador.perfilNome);
     }
@@ -96,6 +101,11 @@ class _HomeViewState extends State<HomeView> {
         icon: Icon(Icons.bar_chart_outlined),
         selectedIcon: Icon(Icons.bar_chart_rounded, color: Color(0xFF00E5FF)),
         label: Text('Relatórios'),
+      ),
+      NavigationRailDestination(
+        icon: Icon(Icons.history_outlined),
+        selectedIcon: Icon(Icons.history_rounded, color: Color(0xFF00E5FF)),
+        label: Text('Histórico'),
       ),
     ];
 
@@ -219,6 +229,11 @@ class _HomeViewState extends State<HomeView> {
                   icon: Icon(Icons.bar_chart_outlined),
                   selectedIcon: Icon(Icons.bar_chart_rounded),
                   label: 'Relatórios',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.history_outlined),
+                  selectedIcon: Icon(Icons.history_rounded),
+                  label: 'Histórico',
                 ),
               ],
             ),
